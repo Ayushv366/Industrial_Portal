@@ -1,0 +1,16 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+    <section class="card form-card">
+        <p class="eyebrow">Customer account</p>
+        <h2 class="page-heading">User Login</h2>
+        <p class="intro">Sign in to manage industry profiles, approvals, and support applications.</p>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Login</button>
+        </form>
+    </section>
+{% endblock %}
