@@ -1,0 +1,138 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Officer Dashboard | Industry Services Portal{% endblock %}
+
+{% block content %}
+    <p class="eyebrow">Officer portal</p>
+    <h2 class="page-heading">Officer Dashboard</h2>
+    <p class="intro">Review registered companies and their submitted records.</p>
+
+    <section class="stats-grid" aria-label="Portal summary">
+        <article class="card stat-card">
+            <p class="stat-label">Total industries</p>
+            <p class="stat-value">{{ total_industries }}</p>
+        </article>
+        <article class="card stat-card">
+            <p class="stat-label">Pending approvals</p>
+            <p class="stat-value">{{ pending_approvals }}</p>
+        </article>
+        <article class="card stat-card">
+            <p class="stat-label">Unverified documents</p>
+            <p class="stat-value">{{ unverified_documents }}</p>
+        </article>
+        <article class="card stat-card">
+            <p class="stat-label">Approved requests</p>
+            <p class="stat-value">{{ approved_requests }}</p>
+        </article>
+        <article class="card stat-card">
+            <p class="stat-label">Pending support requests</p>
+            <p class="stat-value">{{ pending_support_requests }}</p>
+        </article>
+    </section>
+
+    <section class="section">
+        <h3>Filter companies</h3>
+        <form class="filter-form" method="get">
+            <div>
+                <label for="id_status">Record status</label>
+                <select id="id_status" name="status">
+                    <option value="">All statuses</option>
+                    <option value="PENDING" {% if status_filter == 'PENDING' %}selected{% endif %}>Pending</option>
+                    <option value="APPROVED" {% if status_filter == 'APPROVED' %}selected{% endif %}>Approved</option>
+                    <option value="ACTION_REQUIRED" {% if status_filter == 'ACTION_REQUIRED' %}selected{% endif %}>Action required</option>
+                    <option value="APPLIED" {% if status_filter == 'APPLIED' %}selected{% endif %}>Applied</option>
+                    <option value="UNDER_REVIEW" {% if status_filter == 'UNDER_REVIEW' %}selected{% endif %}>Under review</option>
+                    <option value="SANCTIONED" {% if status_filter == 'SANCTIONED' %}selected{% endif %}>Sanctioned</option>
+                </select>
+            </div>
+            <div>
+                <label for="id_district">District</label>
+                <input id="id_district" type="text" name="district" value="{{ district_filter }}">
+            </div>
+            <div>
+                <label for="id_doc_verification_status">Document verification</label>
+                <select id="id_doc_verification_status" name="doc_verification_status">
+                    <option value="">All document states</option>
+                    {% for value, label in doc_verification_statuses %}
+                        <option value="{{ value }}" {% if doc_verification_status_filter == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="id_service_category">Service category</label>
+                <select id="id_service_category" name="service_category">
+                    <option value="">All categories</option>
+                    {% for value, label in service_categories %}
+                        <option value="{{ value }}" {% if service_category_filter == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit">Apply filters</button>
+            <a class="button button-secondary" href="{% url 'admin_dashboard' %}">Clear</a>
+        </form>
+    </section>
+
+    <section class="section">
+        <div class="section-heading"><h3>Registered companies</h3></div>
+        {% if companies %}
+            <div class="table-toolbar">
+                <label class="visually-hidden" for="company-search">Search registered companies</label>
+                <input class="table-search" id="company-search" type="search" placeholder="Search company, owner, district or request status" data-table-search data-table-target="companies-table">
+            </div>
+            <p class="search-empty" data-search-empty="companies-table" hidden>No companies match this search.</p>
+            <div class="table-wrap">
+                <table id="companies-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Company name</th><th scope="col">Owner username</th><th scope="col">Sector</th>
+                            <th scope="col">District</th><th scope="col">Registered date</th>
+                            <th scope="col">Approvals / compliance</th><th scope="col">Support requests</th><th scope="col">Request status</th><th scope="col">Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for company in companies %}
+                            <tr>
+                                <td>{{ company.company_name }}</td>
+                                <td>{{ company.owner.username }}</td>
+                                <td>{{ company.sector }}</td>
+                                <td>{{ company.district }}</td>
+                                <td class="date-value">{{ company.created_at|date:"M j, Y" }}</td>
+                                <td class="numeric-value">{{ company.approval_items.count }}</td>
+                                <td class="numeric-value">{{ company.support_requests.count }}</td>
+                                <td>
+                                    <div class="status-list">
+                                        {% for item in company.approval_items.all %}
+                                            {% if item.status == 'APPROVED' %}
+                                                <span class="status status-green">{{ item.get_status_display }}</span>
+                                            {% elif item.status == 'ACTION_REQUIRED' %}
+                                                <span class="status status-red">{{ item.get_status_display }}</span>
+                                            {% else %}
+                                                <span class="status status-amber">{{ item.get_status_display }}</span>
+                                            {% endif %}
+                                        {% endfor %}
+                                        {% for request_item in company.support_requests.all %}
+                                            {% if request_item.status == 'SANCTIONED' %}
+                                                <span class="status status-green">{{ request_item.get_status_display }}</span>
+                                            {% elif request_item.status == 'ACTION_REQUIRED' %}
+                                                <span class="status status-red">{{ request_item.get_status_display }}</span>
+                                            {% else %}
+                                                <span class="status status-amber">{{ request_item.get_status_display }}</span>
+                                            {% endif %}
+                                        {% empty %}
+                                            {% if not company.approval_items.all %}
+                                                <span class="muted-text">No requests</span>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </td>
+                                <td class="table-actions"><a class="button" href="{% url 'admin_company_detail' company.pk %}">View details</a></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">No companies match these filters.</p>
+        {% endif %}
+    </section>
+{% endblock %}
