@@ -1,0 +1,77 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ item.title }} | Request details{% endblock %}
+
+{% block content %}
+    <p class="eyebrow">{{ item.get_request_type_display }}</p>
+    <h2 class="page-heading">{{ item.title }}</h2>
+    <p class="intro">Request details and current review status.</p>
+
+    <section class="card">
+        <div class="section-heading">
+            <h3>Request summary</h3>
+            {% if item.status == 'APPROVED' %}
+                <span class="status status-green">{{ item.get_status_display }}</span>
+            {% elif item.status == 'PENDING' %}
+                <span class="status status-amber">{{ item.get_status_display }}</span>
+            {% elif item.status == 'ACTION_REQUIRED' %}
+                <span class="status status-red">{{ item.get_status_display }}</span>
+            {% else %}
+                <span class="status status-amber">{{ item.get_status_display }}</span>
+            {% endif %}
+        </div>
+        <div class="detail-grid">
+            <div class="detail-item">
+                <span class="detail-label">Industry</span>
+                <span class="detail-value">{{ item.industry.company_name }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Request type</span>
+                <span class="detail-value">{{ item.get_request_type_display }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Service category</span>
+                <span class="detail-value">{{ item.service_category }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Document number</span>
+                <span class="detail-value">{{ item.document_number|default:"Not provided" }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Due date</span>
+                <span class="detail-value date-value">{{ item.due_date|date:"M j, Y" }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Status</span>
+                <span class="detail-value">{{ item.get_status_display }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Remarks</span>
+                <span class="detail-value">{{ item.remarks|default:"No remarks provided." }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Supporting document</span>
+                <span class="detail-value">
+                    {% if item.supporting_document %}
+                        <a href="{{ item.supporting_document.url }}" target="_blank" rel="noopener">Open or download document</a>
+                    {% else %}
+                        No document uploaded
+                    {% endif %}
+                </span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Document verification</span>
+                <span class="detail-value">
+                    {% if item.is_doc_verified %}
+                        <span class="status status-green">{{ item.get_doc_verification_status_display }}</span>
+                    {% elif item.doc_verification_status == 'FLAGGED' %}
+                        <span class="status status-red">{{ item.get_doc_verification_status_display }}</span>
+                    {% else %}
+                        <span class="status status-amber">{{ item.get_doc_verification_status_display }}</span>
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+    </section>
+    <p><a class="button button-secondary" href="{% url 'dashboard' %}">Back to Dashboard</a></p>
+{% endblock %}
